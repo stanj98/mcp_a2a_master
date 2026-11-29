@@ -1,4 +1,5 @@
 import os
+import json
 
 class AgentDiscovery:
     """
@@ -24,7 +25,20 @@ class AgentDiscovery:
             self.registry_file = os.path.join(os.path.dirname(__file__), 'agent_registry.json')
         
         self.base_urls = self._load_registry()
-        
+
+    def _load_registry(self) -> List[str]:
+        """
+        Load and parse the registry JSON file into a list of URLs
+        Returns:
+            list[str]: List of base URLs for A2A agents.
+        """
+
+        with open(self.registry_file, 'r') as file:
+            data = json.load(file)
+            if not isinstance(data, list):
+                raise ValueError("Registry file must contain a list of URLs.")
+            return data
+
 
         
 
