@@ -33,11 +33,20 @@ class AgentDiscovery:
             list[str]: List of base URLs for A2A agents.
         """
 
-        with open(self.registry_file, 'r') as file:
-            data = json.load(file)
-            if not isinstance(data, list):
-                raise ValueError("Registry file must contain a list of URLs.")
-            return data
+        try:
+            with open(self.registry_file, 'r') as file:
+                data = json.load(file)
+                if not isinstance(data, list):
+                    raise ValueError("Registry file must contain a list of URLs.")
+                return data
+        except FileNotFoundError:
+            print(f"Registry file '{self.registry_file}' not found.")
+            return []
+        except (ValueError,json.JSONDecodeError) as e:
+            print(f"Error parsing registry file: {e}")
+            return []
+    
+
 
 
         
