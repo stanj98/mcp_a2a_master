@@ -68,7 +68,9 @@ class AgentDiscovery:
                     http_clent=httpx_clent
                 )
 
-                resolver.get_agent_card()
+                card = await resolver.get_agent_card()
+                cards.append(card)
+        return cards
             
 
 
