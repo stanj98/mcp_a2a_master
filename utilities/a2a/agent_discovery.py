@@ -5,6 +5,8 @@ from a2a.types import (
     AgentCard, 
 
 )
+from a2a.client import A2ACardResolver, A2AClient
+import httpx
 
 class AgentDiscovery:
     """
@@ -58,16 +60,16 @@ class AgentDiscovery:
         Returns:
             list[AgentCard]: List of AgentCards retrieved from the agents.
         """
-        agent_cards = []
-        for base_url in self.base_urls:
-            try:
-                #Simulate a HTTP GET request to the agent's .well-known endpoint.
-                response = await self._fetch_agent_card(base_url)
-                if response:
-                    agent_cards.append(response)
-            except Exception as e:
-                print(f"Error fetching agent card from {base_url}: {e}")
-        return agent_cards
+        cards: list[AgentCard] = []
+        async with httpx.AsyncClient(timeout=300.0) as httpx_clent:
+            for base_url in self.base_urls:
+                resolver = A2ACardResolver(
+                    base_url=base_url.rstrip('/'),
+                    http_clent=httpx_clent
+                )
+
+                resolver.get_agent_card()
+            
 
 
         
