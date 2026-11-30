@@ -46,12 +46,14 @@ class AgentConnector:
                 }
             }
 
-            SendMessageRequest(
+            request = SendMessageRequest(
                 id= str(uuid4()),
                 params = MessageSendParams(
                     **send_message_payload
                 )
             )
+
+            response = await a2a_client.send_message(request=request)
 
 
 
