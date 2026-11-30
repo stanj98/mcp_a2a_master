@@ -56,7 +56,13 @@ class AgentConnector:
             response = await a2a_client.send_message(request=request)
 
 
+            response_data = response.model_dump(mode = 'json', exclude_none = True)
+            try:
+                agent_response = response_data['result']['status']['message']['parts'][0]['text']
+            except (KeyError, IndexError):
+                agent_response = "No response from agent"
 
+            return agent_response
 
 
         
