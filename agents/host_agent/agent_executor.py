@@ -1,7 +1,7 @@
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.tasks import TaskUpdater
-from agents.website_builder_simple.agent import WebsiteBuilderSimple
+from agents.host_agent.agent import HostAgent
 from a2a.utils import (
     new_task,
     new_agent_text_message,
@@ -9,14 +9,14 @@ from a2a.utils import (
 from a2a.utils.errors import ServerError
 from a2a.types import (Task, TaskState, UnsupportedOperationError)
 
-class WebsiteBuilderSimpleAgentExecutor(AgentExecutor):
+class HostAgentExecutor(AgentExecutor):
     """ 
     Implements the AgentExecutor interface to integrate the
     website builder simple agent with the A2A framework.
     """
     
     def __init__(self):
-        self.agent = WebsiteBuilderSimple()
+        self.agent = HostAgent()
         
     async def execute(self, context: RequestContext, event_queue: EventQueue):
         query = context.get_user_input()
