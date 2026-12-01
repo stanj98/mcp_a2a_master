@@ -2,13 +2,16 @@ from utilities.common.file_loader import load_instructions_file
 from collections.abc import AsynIterable
 from utilities.mcp.mcp_connect import MCPConnector
 from utilities.a2a.agent_discovery import AgentDiscovery
+from utilities.a2a.agent_connect import AgentConnector
 from a2a.types import AgentCard
 from google.adk.agents import LlmAgent
+from google.adk.tools.function_tool import FunctionTool
 from google.adk import Runner
 from googe.adk.artifacts import InMemoryArtifactService
 from google.adk.sessions import InMemorySessionService
 from google.adk.in_memory_memory_service import InMemoryMemoryService
 from google.genai import types
+from uuid import uuid4
 
 class HostAgent:
     """
@@ -57,7 +60,8 @@ class HostAgent:
         if matched_card is None:
             return "agent not found"
 
-    
+        connector = AgentConnector(agent_card = matched_card)
+        return await connector.send_task(message=message, session_id=str(uuid4()))
 
 
     def _build_agent(self) -> LlmAgent:
@@ -66,6 +70,11 @@ class HostAgent:
             model="gemini-2.0-flash",
             instruction=self.system_instruction,
             description=self.description,
+            tools = [
+                FunctionTool(self._delegate_task),
+                FunctionTool(self._list_agents),
+                *self.MCPConnector.get_tools()
+            ]
         )
     
     async def invoke(self, query: str, session_id: str) -> AsynIterable[dict]:
