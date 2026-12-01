@@ -48,5 +48,5 @@ def main(host:str, port:int):
 
     uvicorn.run(server.build(), host = host, port = port)
 
-    if __name__ = "__main__":
+    if __name__ == "__main__":
         main()

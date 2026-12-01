@@ -7,7 +7,7 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.in_memory_memory_service import InMemoryMemoryService
 from google.genai import types
 
-class website_builder_simple:
+class WebsiteBuilderSimple:
     """
     A simple website builder agent that can create basic web pages and is built using
     Google's agent development framework.
