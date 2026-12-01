@@ -66,7 +66,7 @@ class HostAgent:
 
     def _build_agent(self) -> LlmAgent:
         return LlmAgent(
-            name="website_builder_simple",
+            name="host_agent",
             model="gemini-2.0-flash",
             instruction=self.system_instruction,
             description=self.description,
