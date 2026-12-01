@@ -45,7 +45,19 @@ class HostAgent:
         return [card.model_dump(exclude_none = True) for card in cards]
 
     async def _delegate_task(agent_name: str, message: str) -> str:
-        pass
+        cards = await self.AgentDiscovery.list_agent_cards()
+
+        matched_card = None
+        for card in cards:
+            if card.name.lower() == agent_name.lower():
+                matched_card = card
+            elif getattr(card, "id", "").lower() == agent_name.lower():
+                matched_card = card
+
+        if matched_card is None:
+            return "agent not found"
+
+    
 
 
     def _build_agent(self) -> LlmAgent:
