@@ -1,5 +1,8 @@
 from utilities.common.file_loader import load_instructions_file
 from collections.abc import AsynIterable
+from utilities.mcp.mcp_connect import MCPConnector
+from utilities.a2a.agent_discovery import AgentDiscovery
+from a2a.types import AgentCard
 from google.adk.agents import LlmAgent
 from google.adk import Runner
 from googe.adk.artifacts import InMemoryArtifactService
@@ -18,8 +21,10 @@ class HostAgent:
     def __init__(self):
         self.system_instruction = load_instructions_file("agents/host_agent_simple/instructions.txt")
         self.description = load_instructions_file("agents/host_agent_simple/description.txt")
+        self.MCPConnector = MCPConnector()
+        self.AgentDiscovery = AgentDiscovery()
         self._agent = self._build_agent()
-        self._user_id = "website_builder_simple_agent_user"
+        self._user_id = "host_simple_agent_user"
         self._runner = Runner(
             app_name = self._agent_name,
             agent = self._agent,
@@ -28,7 +33,21 @@ class HostAgent:
             memory_service = InMemoryMemoryService()
         )
 
-    
+    async def _list_agents(self) -> list[dict]:
+        """
+        A2A tool: returns the list of dictionaries with agent card objects of registered child agents
+
+        Returns:
+            list[dict]: List of agent card object dictionaries
+        """
+        cards = await self.AgentDiscovery.list_agent_cards()
+        
+        return [card.model_dump(exclude_none = True) for card in cards]
+
+    async def _delegate_task(agent_name: str, message: str) -> str:
+        pass
+
+
     def _build_agent(self) -> LlmAgent:
         return LlmAgent(
             name="website_builder_simple",
