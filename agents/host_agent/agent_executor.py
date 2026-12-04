@@ -17,6 +17,12 @@ class HostAgentExecutor(AgentExecutor):
     
     def __init__(self):
         self.agent = HostAgent()
+
+    async def create(self):
+        """
+        Factory method to create and asynchronously initialize the HostAgentExecutor.
+        """
+        await self.agent.create()
         
     async def execute(self, context: RequestContext, event_queue: EventQueue):
         query = context.get_user_input()

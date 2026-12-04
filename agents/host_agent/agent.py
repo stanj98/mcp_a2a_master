@@ -26,8 +26,12 @@ class HostAgent:
         self.description = load_instructions_file("agents/host_agent_simple/description.txt")
         self.MCPConnector = MCPConnector()
         self.AgentDiscovery = AgentDiscovery()
-        self._agent = self._build_agent()
+        self._agent = None
         self._user_id = "host_simple_agent_user"
+        self._runner = None
+
+    async def create(self):
+        self._agent = await self._build_agent()
         self._runner = Runner(
             app_name = self._agent_name,
             agent = self._agent,
@@ -64,7 +68,8 @@ class HostAgent:
         return await connector.send_task(message=message, session_id=str(uuid4()))
 
 
-    def _build_agent(self) -> LlmAgent:
+    async def _build_agent(self) -> LlmAgent:
+        mcp_tools = await self.MCPConnector.get_tools()
         return LlmAgent(
             name="host_agent",
             model="gemini-2.0-flash",
@@ -73,7 +78,7 @@ class HostAgent:
             tools = [
                 FunctionTool(self._delegate_task),
                 FunctionTool(self._list_agents),
-                *self.MCPConnector.get_tools()
+                *mcp_tools
             ]
         )
     
