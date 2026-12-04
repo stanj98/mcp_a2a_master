@@ -12,6 +12,9 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.in_memory_memory_service import InMemoryMemoryService
 from google.genai import types
 from uuid import uuid4
+from google.genai import types
+from rich import print as rprint
+from rich.syntax import Syntax
 
 class HostAgent:
     """
@@ -118,8 +121,8 @@ class HostAgent:
         ):
             print_json_response(event, "-------------NEW EVENT-------------")
             print(f"is_final_response: {event.is_final_response()}")
-            
-            if event.is_final_response:
+
+            if event.is_final_response():
                 final_response = ""
                 if event.content and event.content.parts and event.content.parts[-1].text:
                     final_response = event.content.parts[-1].text
@@ -134,3 +137,20 @@ class HostAgent:
                     'is_task_complete': False,
                     'updates': "Agent is processing your request"
                 }
+
+def print_json_response(response: Any, title: str) -> None:
+    #Displays a formatted and color-highlighted view of the response
+    print(f"\n--- {title} ---") #section title for clarity
+    try: 
+        if hasattr(response, "root"): #check if response is wrapped by sdk
+            data = response.root.model_dump(mode = "json", exclude_none = True)
+        else:
+            data = response.model_dump(mode = "json", exclude_none = True)
+
+        json_str = json.dumps(data, indent = 2, ensure_ascii=False) #convert dict to pretty Json strings
+        syntax = Syntax(json_str, "json", theme = "monokai", line_numbers = False) #apply syntax highlighting
+        rprint(syntax)
+    except Exception as e:
+        #print fallback text is something fails
+        rprint(f"[red bold] Error printing JSON:[/red bold] {e}")
+        rprint(repr(response))
