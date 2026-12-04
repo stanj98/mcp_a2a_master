@@ -6,6 +6,7 @@ from a2a.types import (
 )
 from a2a.client import A2AClient
 from typing import Any
+from uuid import uuid4
 
 
 class AgentConnector:
@@ -37,6 +38,7 @@ class AgentConnector:
             send_message_payload = dict[str, Any] = {
                 'message': {
                     'role': 'user',
+                    'messageId': str(uuid4()),
                     'part': [
                         {
                             'text': message,
