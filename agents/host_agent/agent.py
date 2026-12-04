@@ -116,6 +116,9 @@ class HostAgent:
             session_id= session_id,
             new_message = user_content
         ):
+            print_json_response(event, "-------------NEW EVENT-------------")
+            print(f"is_final_response: {event.is_final_response()}")
+            
             if event.is_final_response:
                 final_response = ""
                 if event.content and event.content.parts and event.content.parts[-1].text:
