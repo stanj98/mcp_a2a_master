@@ -1,15 +1,14 @@
 from a2a.types import AgentSkill, AgentCard, AgentCapabilities
-import asyncclick as click
+import click
 import uvicorn
 import a2a.server.request_handlers import DefaultRequestHandler
 from agents.host_agent.agent_executor import HostAgentExecutor
 from a2a.server.tasks import InMemoryTaskStore
-import asyncio
 
 @click.command
 @click.option('--host', default='localhost', help='Host for the agent server')
 @click.option('--port', default=10001, help='Port for the agent server')
-async def main(host:str, port:int):
+def main(host:str, port:int):
 
     """ 
     Main function to create and run simple website builder agent
@@ -36,10 +35,6 @@ async def main(host:str, port:int):
         capabilities=AgentCapabilities(streaming=True),
     )
 
-    #Create agent executor
-    agent_executor = HostAgentExecutor()
-    await agent_executor.create()
-
     request_handler = DefaultRequestHandler(
         agent_executor = HostAgentExecutor(),
         task_score = InMemoryTaskStore()
@@ -53,4 +48,4 @@ async def main(host:str, port:int):
     uvicorn.run(server.build(), host = host, port = port)
 
     if __name__ == "__main__":
-        asyncio.run(main())
+        main()
